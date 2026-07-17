@@ -13,7 +13,7 @@ lidar:
   cluster_eps: 0.15
   cluster_min_points: 10
   main_min_points: 500
-  ground_distance_threshold: 0.02
+  ground_distance_threshold: 0.05  # too tight and the plane fits only a strip of the floor
   ground_num_iterations: 1000
   ground_ransac_n: 3
   ground_max_normal_angle_deg: 15.0
@@ -44,10 +44,11 @@ mesh:
   output_dir: data/mesh
   method: poisson
   scale: 100.0  # meters -> centimeters for CARLA/Unreal
-  normal_radius: 0.1
+  normal_radius: 0.2  # ~4x the 0.05 m point spacing; 0.1 is too few neighbours
   normal_max_nn: 30
-  poisson_depth: 9
-  density_quantile: 0.01
+  poisson_depth: 8  # leaf ~= 0.05 m point spacing; 9 resolves finer than the data
+  density_quantile: 0.01  # raising this punches holes in real surface — see docs
+  min_component_triangles: 100  # cull floating reconstruction fragments
   ball_pivot_voxel_size: 0.05
   alpha: 0.1
   blender_binary: null  # or set BLENDER env var
@@ -55,9 +56,7 @@ mesh:
 carla:
   output_dir: data/carla
   map_name: workzone
-  mesh_scale: 100.0  # must match mesh export scale (meters -> centimeters)
-  icp_max_distance: 50.0
-  icp_max_iterations: 50
+  use_carla_materials: true  # CARLA applies its own materials by mesh-name prefix
   carla_root: null  # path to CARLA source checkout for Import/ staging
   carla_maps_path: /Game/Carla/Maps
   unreal_editor: null  # or set UNREAL_EDITOR env var

@@ -10,16 +10,17 @@ project venv:
 
 Required environment variables:
     DIGITAL_TWIN_INPUT_FBX   Absolute path to the environment FBX mesh.
-    DIGITAL_TWIN_INPUT_XODR  Absolute path to the aligned OpenDRIVE file.
+    DIGITAL_TWIN_INPUT_XODR  Absolute path to the OpenDRIVE file.
     DIGITAL_TWIN_MAP_NAME    Map package name (used for content paths).
 
 Optional:
     DIGITAL_TWIN_CARLA_MAPS_PATH  UE content root for maps
                                   (default /Game/Carla/Maps).
-    DIGITAL_TWIN_ALIGNMENT_JSON   JSON manifest with ICP transform metadata.
+
+The mesh and the OpenDRIVE map are derived from the same point cloud and
+already share a coordinate frame, so both are placed at the world origin.
 """
 
-import json
 import os
 import sys
 
@@ -45,32 +46,6 @@ def _require_env(name: str) -> str:
         unreal.log_error(f"Missing required environment variable: {name}")
         sys.exit(1)
     return value
-
-
-def _load_alignment_transform() -> unreal.Transform:
-    """
-    Load an OpenDRIVE alignment transform from the optional manifest.
-
-    Returns
-    -------
-    unreal.Transform
-        Transform applied to imported meshes and the OpenDRIVE actor.
-    """
-    manifest_path = os.environ.get("DIGITAL_TWIN_ALIGNMENT_JSON")
-    if not manifest_path or not os.path.isfile(manifest_path):
-        return unreal.Transform()
-
-    with open(manifest_path, "r", encoding="utf-8") as handle:
-        manifest = json.load(handle)
-
-    actor = manifest.get("opendrive_actor_transform", {})
-    location = actor.get("location", [0.0, 0.0, 0.0])
-    rotation = actor.get("rotation", [0.0, 0.0, 0.0])
-    return unreal.Transform(
-        unreal.Rotator(float(rotation[0]), float(rotation[1]), float(rotation[2])),
-        unreal.Vector(float(location[0]), float(location[1]), float(location[2])),
-        unreal.Vector(1.0, 1.0, 1.0),
-    )
 
 
 def import_fbx_as_static_meshes(fbx_path: str, content_path: str) -> list:
@@ -127,16 +102,17 @@ def import_fbx_as_static_meshes(fbx_path: str, content_path: str) -> list:
     return static_meshes
 
 
-def place_static_meshes(static_meshes: list, alignment: unreal.Transform) -> None:
+def place_static_meshes(static_meshes: list) -> None:
     """
-    Place imported static meshes in the active level.
+    Place imported static meshes at the world origin of the active level.
+
+    The FBX already carries the scan's coordinates, so no placement transform
+    is applied.
 
     Parameters
     ----------
     static_meshes : list
         Static mesh assets to spawn.
-    alignment : unreal.Transform
-        World transform applied to each placed mesh.
 
     Returns
     -------
@@ -145,8 +121,8 @@ def place_static_meshes(static_meshes: list, alignment: unreal.Transform) -> Non
     for mesh in static_meshes:
         actor = unreal.EditorLevelLibrary.spawn_actor_from_object(
             mesh,
-            alignment.translation,
-            alignment.rotation,
+            unreal.Vector(0.0, 0.0, 0.0),
+            unreal.Rotator(0.0, 0.0, 0.0),
         )
         if actor is None:
             raise RuntimeError(f"Failed to place static mesh: {mesh.get_path_name()}")
@@ -163,7 +139,7 @@ def copy_opendrive_to_carla_content(xodr_path: str, map_name: str) -> str:
     Parameters
     ----------
     xodr_path : str
-        Source aligned ``.xodr`` file.
+        Source ``.xodr`` file.
     map_name : str
         Destination map basename.
 
@@ -182,16 +158,17 @@ def copy_opendrive_to_carla_content(xodr_path: str, map_name: str) -> str:
     return destination_path
 
 
-def spawn_opendrive_actor(map_name: str, alignment: unreal.Transform) -> None:
+def spawn_opendrive_actor(map_name: str) -> None:
     """
     Spawn CARLA's OpenDrive actor to generate routes and spawn points.
+
+    The actor is placed at the world origin: the ``.xodr`` shares its frame
+    with the mesh, so no offset is applied.
 
     Parameters
     ----------
     map_name : str
         Map basename matching the copied ``.xodr`` file.
-    alignment : unreal.Transform
-        Actor transform matching the aligned mesh placement.
 
     Returns
     -------
@@ -207,8 +184,8 @@ def spawn_opendrive_actor(map_name: str, alignment: unreal.Transform) -> None:
 
     actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
         actor_class,
-        alignment.translation,
-        alignment.rotation,
+        unreal.Vector(0.0, 0.0, 0.0),
+        unreal.Rotator(0.0, 0.0, 0.0),
     )
     if actor is None:
         unreal.log_warning("Failed to spawn OpenDriveActor.")
@@ -233,11 +210,10 @@ def main() -> None:
         unreal.log_error(f"Input XODR not found: {xodr_path}")
         sys.exit(1)
 
-    alignment = _load_alignment_transform()
     static_meshes = import_fbx_as_static_meshes(fbx_path, content_path)
-    place_static_meshes(static_meshes, alignment)
+    place_static_meshes(static_meshes)
     copy_opendrive_to_carla_content(xodr_path, map_name)
-    spawn_opendrive_actor(map_name, alignment)
+    spawn_opendrive_actor(map_name)
     unreal.log(f"CARLA environment import complete for map: {map_name}")
 
 

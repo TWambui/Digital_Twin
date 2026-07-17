@@ -103,7 +103,10 @@ def reconstruct_poisson_mesh(
     depth : int
         Octree depth; higher values capture more detail.
     density_quantile : float
-        Remove vertices below this density quantile (0–1).
+        Remove vertices below this density quantile (0–1). Trims extrapolated
+        Poisson skin, but raising it past the amount of skin actually present
+        starts punching holes in real surface — verify against the scan before
+        increasing it.
 
     Returns
     -------
@@ -111,12 +114,17 @@ def reconstruct_poisson_mesh(
         Reconstructed triangle mesh.
     """
     mesh, densities = o3d.geometry.TriangleMesh.create_from_point_cloud_poisson(
-        pcd, depth=depth
+        pcd, depth=depth, linear_fit=True
     )
     densities = np.asarray(densities)
     if len(densities) > 0 and density_quantile > 0:
         threshold = np.quantile(densities, density_quantile)
         mesh.remove_vertices_by_mask(densities < threshold)
+
+    # Poisson closes the surface over a domain inflated past the input extent
+    # (Open3D's default scale=1.1), wrapping the scene in extrapolated shell.
+    # Nothing outside the sampled volume is real, so discard it.
+    mesh = mesh.crop(pcd.get_axis_aligned_bounding_box())
     return mesh
 
 
@@ -169,14 +177,24 @@ def reconstruct_alpha_shape_mesh(
     return mesh
 
 
-def clean_mesh(mesh: o3d.geometry.TriangleMesh) -> o3d.geometry.TriangleMesh:
+def clean_mesh(
+    mesh: o3d.geometry.TriangleMesh,
+    min_component_triangles: int = 100,
+) -> o3d.geometry.TriangleMesh:
     """
     Remove common mesh artifacts before export.
+
+    Culls small disconnected components, which reconstruction leaves behind as
+    floating fragments detached from the surface, then drops the vertices the
+    culling and the degenerate/non-manifold removals orphan.
 
     Parameters
     ----------
     mesh : o3d.geometry.TriangleMesh
         Input mesh.
+    min_component_triangles : int
+        Discard connected components with fewer triangles than this. Set to 0
+        to keep every component.
 
     Returns
     -------
@@ -187,6 +205,15 @@ def clean_mesh(mesh: o3d.geometry.TriangleMesh) -> o3d.geometry.TriangleMesh:
     mesh.remove_duplicated_triangles()
     mesh.remove_degenerate_triangles()
     mesh.remove_non_manifold_edges()
+
+    if min_component_triangles > 0 and len(mesh.triangles) > 0:
+        labels, counts, _ = mesh.cluster_connected_triangles()
+        counts = np.asarray(counts)
+        if len(counts) > 1:
+            too_small = counts[np.asarray(labels)] < min_component_triangles
+            mesh.remove_triangles_by_mask(too_small)
+
+    mesh.remove_unreferenced_vertices()
     mesh.compute_vertex_normals()
     return mesh
 
@@ -215,9 +242,9 @@ def apply_scale(mesh: o3d.geometry.TriangleMesh, scale: float) -> o3d.geometry.T
 def point_cloud_to_mesh(
     pcd: o3d.geometry.PointCloud,
     method: MeshMethod = "poisson",
-    normal_radius: float = 0.1,
+    normal_radius: float = 0.2,
     normal_max_nn: int = 30,
-    poisson_depth: int = 9,
+    poisson_depth: int = 8,
     density_quantile: float = 0.01,
     ball_pivot_voxel_size: float = 0.05,
     alpha: float = 0.1,
@@ -413,9 +440,9 @@ def build_environment_mesh(
     mesh_name: Optional[str] = None,
     method: MeshMethod = "poisson",
     scale: float = 100.0,
-    normal_radius: float = 0.1,
+    normal_radius: float = 0.2,
     normal_max_nn: int = 30,
-    poisson_depth: int = 9,
+    poisson_depth: int = 8,
     density_quantile: float = 0.01,
     ball_pivot_voxel_size: float = 0.05,
     alpha: float = 0.1,
@@ -567,9 +594,9 @@ def parse_args() -> argparse.Namespace:
         default=100.0,
         help="Vertex scale factor (default 100: meters to centimeters for CARLA/Unreal).",
     )
-    parser.add_argument("--normal-radius", type=float, default=0.1)
+    parser.add_argument("--normal-radius", type=float, default=0.2)
     parser.add_argument("--normal-max-nn", type=int, default=30)
-    parser.add_argument("--poisson-depth", type=int, default=9)
+    parser.add_argument("--poisson-depth", type=int, default=8)
     parser.add_argument("--density-quantile", type=float, default=0.01)
     parser.add_argument("--ball-pivot-voxel-size", type=float, default=0.05)
     parser.add_argument("--alpha", type=float, default=0.1)

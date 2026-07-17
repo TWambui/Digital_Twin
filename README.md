@@ -72,13 +72,12 @@ blender --background --python scripts/blender/import_obj_export_fbx.py
 
 ### `digital_twin.export.carla`
 
-Aligns an FBX mesh and OpenDRIVE map with ICP, stages a CARLA package, and optionally imports assets into CARLA's Unreal Editor (static meshes + OpenDrive actor for spawn/route logic).
+Stages an FBX mesh, OpenDRIVE map, and CARLA package descriptor for `make import`, and optionally imports assets into CARLA's Unreal Editor (static meshes + OpenDrive actor for spawn/route logic).
 
 ```bash
 uv run python -m digital_twin.export.carla \
   --fbx data/mesh/indoor_work_zone.fbx \
   --xodr outputs/workzone_ground.xodr \
-  --mesh data/mesh/indoor_work_zone.obj \
   --map-name workzone \
   --skip-unreal
 
@@ -89,20 +88,18 @@ export UNREAL_PROJECT=/path/to/CarlaUE4/CarlaUE4.uproject
 uv run python -m digital_twin.export.carla \
   --fbx data/mesh/indoor_work_zone.fbx \
   --xodr outputs/workzone_ground.xodr \
-  --mesh data/mesh/indoor_work_zone.obj \
   --carla-root /path/to/carla \
   --map-name workzone
 ```
 
 ### `scripts/unreal/import_carla_environment.py`
 
-CARLA Unreal Editor script invoked by `digital_twin.export.carla` to import FBX static meshes and register the aligned OpenDRIVE map.
+CARLA Unreal Editor script invoked by `digital_twin.export.carla` to import FBX static meshes and register the OpenDRIVE map.
 
 ```bash
 export DIGITAL_TWIN_INPUT_FBX=/absolute/path/to/map.fbx
 export DIGITAL_TWIN_INPUT_XODR=/absolute/path/to/map.xodr
 export DIGITAL_TWIN_MAP_NAME=workzone
-export DIGITAL_TWIN_ALIGNMENT_JSON=/absolute/path/to/alignment.json
 UnrealEditor-Cmd /path/to/CarlaUE4.uproject \
   -ExecutePythonScript=scripts/unreal/import_carla_environment.py \
   -stdout -unattended -nosplash

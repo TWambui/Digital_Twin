@@ -314,6 +314,56 @@ def _write_point_cloud(path: Path, pcd: o3d.geometry.PointCloud) -> None:
     o3d.io.write_point_cloud(str(path), pcd)
 
 
+def _describe_ground_coverage(
+    pcd: o3d.geometry.PointCloud,
+    ground: o3d.geometry.PointCloud,
+) -> str:
+    """
+    Summarise how much of the scan footprint the ground plane spans.
+
+    A single fitted plane can drift off a real floor and capture only a short
+    strip of a long scan. Point count alone does not reveal this — a
+    wall-dominated indoor scan has a legitimately small ground fraction — so
+    compare the ground's XY extent against the full cloud's instead.
+
+    Parameters
+    ----------
+    pcd : o3d.geometry.PointCloud
+        Full downsampled cloud.
+    ground : o3d.geometry.PointCloud
+        Segmented ground cloud.
+
+    Returns
+    -------
+    str
+        Human-readable coverage summary, flagged when coverage is partial.
+    """
+    full = np.asarray(pcd.points)
+    gnd = np.asarray(ground.points)
+    if len(full) == 0 or len(gnd) == 0:
+        return "Ground coverage: n/a"
+
+    spans = []
+    for axis, name in ((0, "x"), (1, "y")):
+        full_span = float(np.ptp(full[:, axis]))
+        gnd_span = float(np.ptp(gnd[:, axis]))
+        ratio = gnd_span / full_span if full_span > 0 else 0.0
+        spans.append(f"{name} {gnd_span:.1f}/{full_span:.1f} m ({ratio:.0%})")
+
+    worst = min(
+        float(np.ptp(gnd[:, a])) / float(np.ptp(full[:, a]))
+        for a in (0, 1)
+        if float(np.ptp(full[:, a])) > 0
+    )
+    summary = f"Ground coverage: {', '.join(spans)}"
+    if worst < 0.5:
+        summary += (
+            "\n  WARNING: ground spans under half the scan footprint. The plane "
+            "likely fits only a strip; consider raising --ground-distance-threshold."
+        )
+    return summary
+
+
 def preprocess_lidar(
     input_path: Path,
     output_dir: Path,
@@ -323,7 +373,7 @@ def preprocess_lidar(
     cluster_eps: float = 0.15,
     cluster_min_points: int = 10,
     main_min_points: int = 500,
-    ground_distance_threshold: float = 0.02,
+    ground_distance_threshold: float = 0.05,
     ground_num_iterations: int = 1000,
     ground_ransac_n: int = 3,
     ground_max_normal_angle_deg: float = 15.0,
@@ -355,7 +405,10 @@ def preprocess_lidar(
     main_min_points : int
         Minimum cluster size to classify as a main component.
     ground_distance_threshold : float
-        RANSAC inlier distance threshold for ground plane fitting.
+        RANSAC inlier distance threshold for ground plane fitting, in meters.
+        Must absorb the deviation between a single fitted plane and a real
+        floor over the full run of the scan; too tight a value fits only a
+        short strip before the plane drifts off the surface.
     ground_num_iterations : int
         RANSAC iteration count for ground plane fitting.
     ground_ransac_n : int
@@ -395,6 +448,17 @@ def preprocess_lidar(
         ground_max_plane_attempts,
     )
 
+    if len(ground.points) == 0:
+        raise RuntimeError(
+            f"Ground segmentation found no valid ground plane in {input_path} "
+            f"after {ground_max_plane_attempts} attempts. Every candidate was "
+            f"rejected as non-horizontal (>{ground_max_normal_angle_deg} deg) or "
+            f"as sitting above the rest of the cloud. Try raising "
+            f"--ground-distance-threshold (currently {ground_distance_threshold} m) "
+            f"or --ground-max-normal-angle-deg. Writing an empty ground cloud "
+            f"would surface later as an unrelated error in export.opendrive."
+        )
+
     ground_path = output_dir / f"{stem}_ground.pcd"
     non_ground_path = output_dir / f"{stem}_non_ground.pcd"
     _write_point_cloud(ground_path, ground)
@@ -408,6 +472,7 @@ def preprocess_lidar(
     )
     print(f"Ground: {len(ground.points)} points -> {ground_path}")
     print(f"Non-ground: {len(non_ground.points)} points -> {non_ground_path}")
+    print(_describe_ground_coverage(pcd, ground))
 
     return {
         "downsampled": downsampled_path,
@@ -438,7 +503,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cluster-eps", type=float, default=0.15)
     parser.add_argument("--cluster-min-points", type=int, default=10)
     parser.add_argument("--main-min-points", type=int, default=500)
-    parser.add_argument("--ground-distance-threshold", type=float, default=0.02)
+    parser.add_argument("--ground-distance-threshold", type=float, default=0.05)
     parser.add_argument("--ground-num-iterations", type=int, default=1000)
     parser.add_argument("--ground-ransac-n", type=int, default=3)
     parser.add_argument("--ground-max-normal-angle-deg", type=float, default=15.0)

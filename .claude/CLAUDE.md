@@ -30,8 +30,10 @@ data/raw/*.pcd
   → preprocess.lidar     → data/processed/{stem}_{ground,non_ground,downsampled}.pcd
   → export.opendrive     → outputs/*.xodr        (from the ground cloud)
   → export.mesh          → data/mesh/{stem}.obj  → Blender → {stem}.fbx
-  → export.carla         → ICP-aligns FBX to XODR, stages a CARLA package, imports into Unreal
+  → export.carla         → stages a CARLA package (FBX + XODR + descriptor), imports into Unreal
 ```
+
+The `.xodr` and the mesh are both derived from the same processed clouds, so they **already share an origin and orientation** — `export.carla` performs no registration between them and copies the `.xodr` verbatim. An earlier version ICP-aligned the OpenDRIVE centerline to the mesh; that was degenerate (a 1-D curve against a 2-D sheet) and was the *cause* of the mesh/road misalignment rather than its cure. Do not reintroduce alignment unless an externally-surveyed `.xodr` is added, and then register ground-cloud against mesh, never centerline against sheet.
 
 `preprocess/lidar.py` is the substantive front end: statistical outlier removal → voxel downsample → connected-component labelling into noise/main/solitary → RANSAC ground-plane segmentation that retries planes until one is near-horizontal (`ground_max_normal_angle_deg`). The ground/non-ground split is the fork in the pipeline: ground feeds road geometry, both feed the mesh.
 
@@ -42,13 +44,13 @@ data/raw/*.pcd
 Two stages shell out to external binaries that cannot import this package. The protocol is **absolute paths passed via `DIGITAL_TWIN_*` environment variables**, since neither host accepts ordinary argv:
 
 - `export/mesh.py` → `blender --background --python scripts/blender/import_obj_export_fbx.py`, via `DIGITAL_TWIN_INPUT_OBJ` / `DIGITAL_TWIN_OUTPUT_FBX`. Blender binary resolves from `--blender-binary`, then the `BLENDER` env var, then `PATH`.
-- `export/carla.py` → `UnrealEditor-Cmd -ExecutePythonScript=scripts/unreal/import_carla_environment.py`, via `DIGITAL_TWIN_INPUT_FBX` / `_INPUT_XODR` / `_MAP_NAME` / `_ALIGNMENT_JSON`. Needs `UNREAL_EDITOR` and `UNREAL_PROJECT` (kept in `.env`, gitignored).
+- `export/carla.py` → `UnrealEditor-Cmd -ExecutePythonScript=scripts/unreal/import_carla_environment.py`, via `DIGITAL_TWIN_INPUT_FBX` / `_INPUT_XODR` / `_MAP_NAME` / `_CARLA_MAPS_PATH`. Needs `UNREAL_EDITOR` and `UNREAL_PROJECT` (kept in `.env`, gitignored).
 
 Scripts under `scripts/blender/` and `scripts/unreal/` run inside their host's interpreter. They import `bpy` / `unreal`, which do not exist in this venv — those are the sanctioned function-local lazy imports under `.cursor/rules/dependancies.mdc`. Both stages take a `--skip-fbx` / `--skip-unreal` flag so the pure-Python part is runnable without the host installed; use these when verifying.
 
 ### Units
 
-Meshes are scaled **meters → centimeters** (`scale: 100.0`) for CARLA/Unreal. `mesh.scale` and `carla.mesh_scale` must stay equal or the ICP alignment against the OpenDRIVE map is meaningless.
+Meshes are scaled **meters → centimeters** (`mesh.scale: 100.0`) for CARLA/Unreal — Unreal's `Vector` is always centimeters. The `.xodr` stays in **meters**, which is what CARLA's OpenDRIVE parser expects; `export/carla.py` copies it verbatim and applies no transform. Nothing on disk declares the mesh's units, so the OBJ/FBX being in centimeters is a convention carried only by `mesh.scale`.
 
 ### Config
 
