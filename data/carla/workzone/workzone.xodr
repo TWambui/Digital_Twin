@@ -1,0 +1,151 @@
+<?xml version='1.0' encoding='utf-8'?>
+<OpenDRIVE>
+    <header name="workzone" revMajor="1" revMinor="5" date="2026-06-12 11:58:18.788297" north="0.0" south="0.0" east="0.0" west="0.0" />
+    <road rule="RHT" id="1" junction="-1" length="5.544971422003947">
+        <link />
+        <planView>
+            <geometry s="0" x="4.16138668" y="0.88976473" hdg="-2.95151264" length="0.11693833928974613">
+                <line />
+            </geometry>
+            <geometry s="0.11693833928974613" x="4.04658511" y="0.86778925" hdg="2.10073505" length="0.41653592075238255">
+                <line />
+            </geometry>
+            <geometry s="0.5334742600421287" x="3.83820200" y="1.22520571" hdg="-3.05506359" length="0.11825391760030717">
+                <line />
+            </geometry>
+            <geometry s="0.6517281776424358" x="3.72048762" y="1.21503911" hdg="-1.97918839" length="0.1918634417903118">
+                <line />
+            </geometry>
+            <geometry s="0.8435916194327476" x="3.64346007" y="1.03992269" hdg="-2.90008465" length="0.11675776339321223">
+                <line />
+            </geometry>
+            <geometry s="0.9603493828259598" x="3.53008874" y="1.01214880" hdg="2.48470894" length="0.18847420846147833">
+                <line />
+            </geometry>
+            <geometry s="1.1488235912874383" x="3.38163528" y="1.12660251" hdg="-2.91137164" length="0.11677089497284605">
+                <line />
+            </geometry>
+            <geometry s="1.2655944862602844" x="3.26795037" y="1.10009992" hdg="-2.69557354" length="0.11913598835011929">
+                <line />
+            </geometry>
+            <geometry s="1.3847304746104037" x="3.16033574" y="1.04898756" hdg="-2.51226227" length="0.1259022345469239">
+                <line />
+            </geometry>
+            <geometry s="1.5106327091573275" x="3.05829286" y="0.97528662" hdg="-2.89576469" length="0.11675667392450174">
+                <line />
+            </geometry>
+            <geometry s="1.6273893830818293" x="2.94504154" y="0.94702621" hdg="-2.85708690" length="0.11684406075362844">
+                <line />
+            </geometry>
+            <geometry s="1.7442334438354579" x="2.83286520" y="0.91440766" hdg="-2.89576469" length="0.1167566739245018">
+                <line />
+            </geometry>
+            <geometry s="1.8609901177599597" x="2.71961387" y="0.88614725" hdg="-3.11937640" length="0.119737797263208">
+                <line />
+            </geometry>
+            <geometry s="1.9807279150231678" x="2.60004509" y="0.88349866" hdg="-2.53401579" length="0.12483615755087744">
+                <line />
+            </geometry>
+            <geometry s="2.105564072574045" x="2.49730553" y="0.81262213" hdg="-2.36308133" length="0.13553545967858416">
+                <line />
+            </geometry>
+            <geometry s="2.2410995322526293" x="2.40043096" y="0.71796820" hdg="2.72433178" length="0.14815057335173829">
+                <line />
+            </geometry>
+            <geometry s="2.3892501056043676" x="2.26548203" y="0.77767272" hdg="2.94773995" length="0.12902891963333044">
+                <line />
+            </geometry>
+            <geometry s="2.518279025237698" x="2.13916352" y="0.80238844" hdg="2.95501903" length="0.1285920299470465">
+                <line />
+            </geometry>
+            <geometry s="2.6468710551847443" x="2.01309111" y="0.82610639" hdg="-1.89933822" length="0.21490044610540682">
+                <line />
+            </geometry>
+            <geometry s="2.8617715012901512" x="1.94276556" y="0.62381920" hdg="-2.99437880" length="0.11732669770661697">
+                <line />
+            </geometry>
+            <geometry s="2.979098198996768" x="1.82676587" y="0.60670100" hdg="3.07444679" length="0.12271805061555784">
+                <line />
+            </geometry>
+            <geometry s="3.101816249612326" x="1.70452485" y="0.61488603" hdg="2.63043882" length="0.16062009202676708">
+                <line />
+            </geometry>
+            <geometry s="3.262436341639093" x="1.56502962" y="0.69302186" hdg="3.10630201" length="0.12152713585118109">
+                <line />
+            </geometry>
+            <geometry s="3.383963477490274" x="1.44375654" y="0.69728272" hdg="-2.64707918" length="0.12046248634228161">
+                <line />
+            </geometry>
+            <geometry s="3.5044259638325554" x="1.33755959" y="0.64042293" hdg="-2.89576469" length="0.11675667392450163">
+                <line />
+            </geometry>
+            <geometry s="3.621182637757057" x="1.22430826" y="0.61216251" hdg="-3.00672026" length="0.11747908291037798">
+                <line />
+            </geometry>
+            <geometry s="3.738661720667435" x="1.10796194" y="0.59644963" hdg="-2.98114632" length="0.11718354987924441">
+                <line />
+            </geometry>
+            <geometry s="3.8558452705466797" x="0.99233298" y="0.57782846" hdg="-3.00205703" length="0.11741935518763692">
+                <line />
+            </geometry>
+            <geometry s="3.9732646257343167" x="0.87611774" y="0.56158415" hdg="-2.65363475" length="0.12026486270342174">
+                <line />
+            </geometry>
+            <geometry s="4.0935294884377385" x="0.76972726" y="0.50550897" hdg="-2.90081297" length="0.11675816171911255">
+                <line />
+            </geometry>
+            <geometry s="4.210287650156851" x="0.65633569" y="0.47781711" hdg="-2.86527081" length="0.11681097964489308">
+                <line />
+            </geometry>
+            <geometry s="4.327098629801744" x="0.54393173" y="0.44612136" hdg="-2.89576469" length="0.11675667392450217">
+                <line />
+            </geometry>
+            <geometry s="4.443855303726247" x="0.43068041" y="0.41786094" hdg="-2.97997251" length="0.11717185873278273">
+                <line />
+            </geometry>
+            <geometry s="4.5610271624590295" x="0.31508429" y="0.39910663" hdg="-2.98292649" length="0.11720159288787363">
+                <line />
+            </geometry>
+            <geometry s="4.678228755346903" x="0.19940551" y="0.38068745" hdg="-2.89576469" length="0.116756673924502">
+                <line />
+            </geometry>
+            <geometry s="4.794985429271405" x="0.08615418" y="0.35242703" hdg="-2.69668061" length="0.1191093052138503">
+                <line />
+            </geometry>
+            <geometry s="4.914094734485255" x="-0.02149245" y="0.30144446" hdg="-2.78055363" length="0.1175358728417145">
+                <line />
+            </geometry>
+            <geometry s="5.03163060732697" x="-0.13152904" y="0.26015107" hdg="-1.62380208" length="0.3965841407524741">
+                <line />
+            </geometry>
+            <geometry s="5.428214748079444" x="-0.15460453" y="-0.13369413" hdg="-2.89576469" length="0.11675667392450217">
+                <line />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0.0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="0.7362353959027839" b="0" c="0" d="0" sOffset="0" />
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" height="0.02" width="0.15" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" height="0.02" width="0.15" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="0.7362353959027839" b="0" c="0" d="0" sOffset="0" />
+                        <roadMark sOffset="0" type="broken" weight="standard" color="standard" height="0.02" width="0.15" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+</OpenDRIVE>

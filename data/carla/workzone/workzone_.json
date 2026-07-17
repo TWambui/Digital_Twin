@@ -1,0 +1,46 @@
+{
+  "map_name": "workzone",
+  "xodr_source": "/home/tanner/Desktop/Incomplete_Projects/Robotics/Digital_Twin/outputs/workzone_ground.xodr",
+  "mesh_source": "/home/tanner/Desktop/Incomplete_Projects/Robotics/Digital_Twin/data/mesh/indoor_work_zone.obj",
+  "units": "centimeters",
+  "fitness": 1.0,
+  "rmse": 6.6564205760705555,
+  "transform_4x4": [
+    [
+      0.9987308106038354,
+      -0.0012609596346096017,
+      0.05035055045783622,
+      0.2983962276538082
+    ],
+    [
+      0.00654111862731194,
+      0.9944674191882923,
+      -0.10484162312785054,
+      -0.9360182018035315
+    ],
+    [
+      -0.04993978091372309,
+      0.10503790817499516,
+      0.9932134997715799,
+      12.735494635494902
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "opendrive_actor_transform": {
+    "location": [
+      0.2983962276538082,
+      -0.9360182018035315,
+      12.735494635494902
+    ],
+    "rotation": [
+      2.862529367342954,
+      0.37524939461611606,
+      6.036911234991771
+    ]
+  }
+}

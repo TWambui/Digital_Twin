@@ -1,0 +1,46 @@
+---
+description: File and folder organization conventions for this project
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# File Organization Rules
+
+## Directory layout
+
+```
+Digital_Twin/
+├── main.py                 # Root pipeline entry point (do not relocate)
+├── pyproject.toml          # Dependencies and package config (root)
+├── configs/                # YAML/JSON calibration and pipeline settings
+├── data/                   # Datasets (contents gitignored)
+│   ├── raw/                # Unmodified sensor captures
+│   ├── processed/          # Cleaned / aligned intermediates
+│   ├── mesh/               # Environment meshes (OBJ interim, FBX for CARLA)
+│   └── external/           # Third-party reference data
+├── docs/                   # Extended documentation and research notes
+├── models/checkpoints/     # Downloaded or trained model weights
+├── outputs/                # Exported meshes, point clouds, scenes
+├── scripts/                # Standalone utility scripts only (one-off CLIs, ad-hoc tools)
+├── src/digital_twin/       # Importable pipeline source code
+│   ├── preprocess/         # LiDAR and camera preprocessing
+│   ├── fusion/             # Multi-sensor registration and fusion
+│   └── export/             # OpenDRIVE, mesh export, and CARLA integrations
+└── tests/                  # pytest (or equivalent) test files
+```
+
+## Rules
+
+1. Place new **pipeline logic** under `src/digital_twin/` in the subdirectory that matches its function (`preprocess/`, `fusion/`, `export/`). Place **standalone utilities** (one-off tools, batch helpers not part of the core package) in `scripts/`. Place **tests** in `tests/`. Place **datasets** under `data/`. Do not create new top-level folders without asking first.
+
+2. Do not create new files when an existing file with matching scope already exists — extend it instead, unless the new functionality is substantial enough to warrant a separate file (explain why if so).
+
+3. Follow existing naming conventions: **snake_case** for Python modules and functions, **kebab-case** for the uv project name — do not introduce a new convention.
+
+4. Before creating a new directory, check if an existing directory already serves that purpose (see layout above).
+
+5. Keep configuration files, dependency files, and entry points in their conventional locations (`pyproject.toml` and `main.py` at project root) — do not relocate them.
+
+6. **README.md** documents only how to run each script and a short purpose per script (see `documentation.mdc`). Research procedure, environment notes, and logs belong in `docs/`.
+
+7. Run pipeline modules with `uv run python -m digital_twin.<subpackage>.<module>` unless a thin wrapper in `scripts/` is explicitly added for a standalone utility.

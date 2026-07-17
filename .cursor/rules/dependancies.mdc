@@ -1,0 +1,29 @@
+---
+alwaysApply: true
+---
+
+Before adding a new import, check the existing imports in the file 
+   (and ideally the project's requirements.txt / package.json / 
+   pyproject.toml) for a library that already serves the same purpose.
+
+   - Same package, different alias/name: never duplicate.
+   - Different packages, same functional role (e.g., requests vs httpx 
+     vs urllib for HTTP; pandas vs polars for dataframes; json vs 
+     simplejson): do not introduce a second option unless the existing 
+     one genuinely cannot do the job — and if so, explain why in your 
+     proposed change before adding it.
+   - Standard library vs third-party: prefer standard library if it 
+     covers the need, unless the project already depends on a 
+     third-party alternative for that purpose.
+
+   Within a file, declare each import once at module scope (top of the
+   file, after the module docstring). Do not repeat the same import
+   inside multiple functions or methods. Use a function-local import only
+   when lazy-loading is required (e.g. optional dependency, breaking an
+   import cycle, or a host-runtime module such as ``bpy`` / ``unreal``
+   that is unavailable outside its target application) — and even then,
+   import once in the narrowest shared scope, not in every caller.
+
+   If a new dependency is required, add it to the appropriate dependency 
+   file (requirements.txt, pyproject.toml, package.json) and mention this 
+   explicitly in your summary of changes.

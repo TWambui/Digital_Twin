@@ -1,0 +1,51 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local environment and tool settings
+.env
+.claude/settings.local.json
+
+# Research artifacts (keep directory structure via .gitkeep)
+data/raw/**
+!data/raw/.gitkeep
+data/processed/**
+!data/processed/.gitkeep
+data/mesh/**
+!data/mesh/.gitkeep
+data/external/**
+!data/external/.gitkeep
+data/export/**
+!data/export/.gitkeep
+data/labels/**
+!data/labels/.gitkeep
+models/checkpoints/**
+!models/checkpoints/.gitkeep
+outputs/**
+!outputs/.gitkeep
+
+# CARLA staging: keep the small text specs, drop the binaries.
+# The `!data/carla/**/` line re-includes directories first — git cannot
+# re-include a file whose parent directory is still excluded.
+data/carla/**
+!data/carla/**/
+!data/carla/**/*.json
+!data/carla/**/*.xodr
+
+# Source archives and reference material (2.1GB split zip, 12MB PDF)
+resources/**
+!resources/.gitkeep
+
+# Large model weights
+*.pt
+*.pth
+*.onnx
+*.las
+*.laz

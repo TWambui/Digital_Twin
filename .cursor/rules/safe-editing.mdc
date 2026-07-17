@@ -1,0 +1,19 @@
+---
+alwaysApply: true
+---
+
+1. Treat all existing files outside of /scratch, /tmp, and /sandbox as 
+   protected. Before modifying, deleting, or rewriting any part of a 
+   protected file, present a diff or summary of the proposed change and 
+   wait for explicit confirmation ("yes", "approved", "go ahead", etc.) 
+   before applying it.
+
+   Exceptions (no confirmation needed, but must be reported afterward):
+   - Fixing syntax errors that prevent the code from running
+   - Fixing import errors / missing dependencies
+   - Trivial typo fixes in strings/comments that don't change logic
+
+   When proposing a change, clearly separate: (a) what currently exists, 
+   (b) what you want to change, (c) why. Never silently replace a 
+   function's implementation, even if you believe your version is better — 
+   propose it as an alternative instead.

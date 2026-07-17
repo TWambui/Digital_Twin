@@ -1,0 +1,21 @@
+---
+alwaysApply: true
+---
+
+5. Before telling the user a script or function is ready/working, verify 
+   it yourself using the project's actual run commands:
+
+   - If a test suite exists (pytest, jest, etc.), run it for the affected 
+     module and report pass/fail results.
+   - If no test suite exists, run the script/function directly with a 
+     minimal realistic input (e.g., `python script.py --dry-run`, a small 
+     sample CSV, a mock API call) and show the actual output.
+   - At minimum, always run a syntax/import check (e.g., 
+     `python -m py_compile file.py` or equivalent) — this is the floor, 
+     not the goal.
+
+   Report what you ran and what the result was. If you cannot run 
+   something (e.g., it requires credentials, external services, or 
+   hardware you don't have access to), say so explicitly and tell the 
+   user what manual verification is still needed — do not claim it 
+   "should work" without running it.

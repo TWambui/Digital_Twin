@@ -1,0 +1,11 @@
+{
+  "maps": [
+    {
+      "name": "workzone",
+      "source": "./workzone.fbx",
+      "use_carla_materials": true,
+      "xodr": "./workzone.xodr"
+    }
+  ],
+  "props": []
+}

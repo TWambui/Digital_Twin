@@ -1,0 +1,64 @@
+project:
+  name: digital-twin
+
+paths:
+  raw_lidar: data/raw/indoor_work_zone.pcd
+  processed: data/processed/indoor_work_zone_clean.pcd
+  checkpoints: models/checkpoints
+
+lidar:
+  voxel_size: 0.05
+  outlier_nb_neighbors: 20
+  outlier_std_ratio: 2.0
+  cluster_eps: 0.15
+  cluster_min_points: 10
+  main_min_points: 500
+  ground_distance_threshold: 0.02
+  ground_num_iterations: 1000
+  ground_ransac_n: 3
+  ground_max_normal_angle_deg: 15.0
+  ground_max_plane_attempts: 10
+
+stereo:
+  min_disparity: 0
+  num_disparities: 128
+  block_size: 5
+
+segmentation:
+  model: sam_b.pt
+  conf: 0.25
+
+opendrive:
+  enabled: false
+  source_crs: null  # set when georeferencing is known
+  output_path: data/outputs/workzone_ground.xodr
+  name: workzone
+  road_id: 1
+  num_stations: 40
+  slice_half_width: 0.12
+  min_slice_points: 5
+  left_lanes: 1
+  right_lanes: 1
+
+mesh:
+  output_dir: data/mesh
+  method: poisson
+  scale: 100.0  # meters -> centimeters for CARLA/Unreal
+  normal_radius: 0.1
+  normal_max_nn: 30
+  poisson_depth: 9
+  density_quantile: 0.01
+  ball_pivot_voxel_size: 0.05
+  alpha: 0.1
+  blender_binary: null  # or set BLENDER env var
+
+carla:
+  output_dir: data/carla
+  map_name: workzone
+  mesh_scale: 100.0  # must match mesh export scale (meters -> centimeters)
+  icp_max_distance: 50.0
+  icp_max_iterations: 50
+  carla_root: null  # path to CARLA source checkout for Import/ staging
+  carla_maps_path: /Game/Carla/Maps
+  unreal_editor: null  # or set UNREAL_EDITOR env var
+  unreal_project: null  # e.g. /path/to/CarlaUE4/CarlaUE4.uproject

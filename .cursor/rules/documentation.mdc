@@ -1,0 +1,10 @@
+---
+alwaysApply: true
+---
+
+2. Only edit README.md to document: how to run each script (commands), 
+   and a short description of each script's purpose. Do not add other 
+   content to README.md without permission. 
+
+4. Every function and class must have a docstring/comment describing 
+   its purpose, parameters, and return value.
